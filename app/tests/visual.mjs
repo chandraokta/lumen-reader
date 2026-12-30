@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const out = path.resolve('..', 'analysis', 'screens');
+await fs.mkdir(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 930 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', colorScheme: 'light' });
+const page = await context.newPage();
+const logs = [];
+page.on('console', (msg) => { if (['error', 'warning'].includes(msg.type())) logs.push(`[${msg.type()}] ${msg.text()}`); });
+page.on('pageerror', (err) => logs.push(`[pageerror] ${err.message}`));
+await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
+await page.screenshot({ path: path.join(out, '01-home-light.png'), fullPage: false });
+console.log('title', await page.title());
+console.log('body', (await page.locator('body').innerText()).slice(0, 1600));
+console.log('logs', logs.join('\n') || '(none)');
+await browser.close();

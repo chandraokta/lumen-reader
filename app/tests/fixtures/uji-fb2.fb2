@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">
+<description><title-info><book-title>Lentera di Tepi Sawah</book-title><author><first-name>Raka</first-name><last-name>Pradana</last-name></author><lang>id</lang></title-info></description>
+<body>
+<section><title><p>Bab 1 — Senja</p></title><p>Lentera itu menyala setiap senja, meskipun belum ada bintang yang tampak.</p><p>Orang-orang Desa Sumber menyebutnya lentera penunjuk arah pulang.</p></section>
+<section><title><p>Bab 2 — Bintang Pertama</p></title><p>Malam itu bintang pertama muncul tepat di atas sawah.</p><empty-line/><p>Seorang anak mengangkat kepalanya, lalu tersenyum.</p></section>
+</body>
+</FictionBook>
