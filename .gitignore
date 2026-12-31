@@ -8,6 +8,7 @@ app/android/capacitor-cordova-android-plugins/build/
 app/android/local.properties
 app/android/keystore/
 app/android/keystore.properties
+app/public/pdfjs/
 *.jks
 *.keystore
 *.log

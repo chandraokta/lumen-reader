@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { Loader2, Maximize, Minus, Plus, Scan } from 'lucide-react';
 import type { Book } from '../types';
 import { clamp, cn } from '../lib/utils';
+import { pdfDocumentOptions } from '../lib/pdfjsOptions';
 import type { ReaderHandle } from './ReflowReader';
 
 export interface PdfOutlineItem {
@@ -39,6 +40,8 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [rendering, setRendering] = useState(false);
+  const [pageError, setPageError] = useState('');
+  const [renderAttempt, setRenderAttempt] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [fitMode, setFitMode] = useState<FitMode>('width');
   const [viewSize, setViewSize] = useState({ w: 0, h: 0 });
@@ -73,7 +76,7 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
         const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
         const data = new Uint8Array(await pdfData.arrayBuffer());
-        doc = await pdfjs.getDocument({ data, useWorkerFetch: false, isEvalSupported: false }).promise;
+        doc = await pdfjs.getDocument({ data, ...pdfDocumentOptions() }).promise;
         if (cancelled) {
           void doc.loadingTask?.destroy?.();
           return;
@@ -137,6 +140,7 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
     let renderTask: any = null;
     (async () => {
       setRendering(true);
+      setPageError('');
       try {
         const page = await pdfDoc.getPage(pageNumber);
         if (cancelled) return;
@@ -157,7 +161,10 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
         renderTask = page.render({ canvasContext: ctx, viewport, transform, canvas });
         await renderTask.promise;
       } catch (error: any) {
-        if (error?.name !== 'RenderingCancelledException' && !cancelled) console.warn('Render halaman PDF gagal', error);
+        if (error?.name !== 'RenderingCancelledException' && !cancelled) {
+          console.warn('Render halaman PDF gagal', error);
+          setPageError(error?.message || 'Halaman ini tidak dapat dirender.');
+        }
       } finally {
         if (!cancelled) setRendering(false);
       }
@@ -170,7 +177,7 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
         // ignore cancellation errors
       }
     };
-  }, [pdfDoc, pageNumber, viewSize.w, viewSize.h, zoom, fitMode, loading]);
+  }, [pdfDoc, pageNumber, viewSize.w, viewSize.h, zoom, fitMode, loading, renderAttempt]);
 
   useEffect(() => {
     setPageDraft(String(pageNumber));
@@ -259,6 +266,14 @@ export const PdfReader = forwardRef<ReaderHandle, Props>(function PdfReader(
         ) : (
           <div className={cn('pdf-paper', rendering && 'is-rendering')}>
             <canvas ref={canvasRef} aria-label={`Halaman ${pageNumber} dari ${numPages}`} />
+            {pageError && (
+              <div className="pdf-page-error" role="alert">
+                <strong>Halaman ini belum bisa ditampilkan</strong>
+                <p>Bukan berarti halamannya kosong. Coba muat ulang halaman atau periksa format PDF ini.</p>
+                <small>{pageError}</small>
+                <button type="button" onClick={() => setRenderAttempt((n) => n + 1)}>Coba render lagi</button>
+              </div>
+            )}
           </div>
         )}
       </div>

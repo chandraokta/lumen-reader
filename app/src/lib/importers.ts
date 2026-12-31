@@ -15,6 +15,7 @@ import {
   uid,
 } from './utils';
 import { extractChmBook } from './chm';
+import { pdfDocumentOptions } from './pdfjsOptions';
 
 export interface ImportResult {
   book: Book;
@@ -567,7 +568,7 @@ async function parsePdf(file: File): Promise<ImportResult> {
   try {
     // PDF.js may transfer the input typed array to its worker. Give it a private copy so the
     // original buffer is still available to keep as the book's file blob.
-    pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise;
+    pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)), ...pdfDocumentOptions() }).promise;
   } catch (error: any) {
     if (error?.name === 'PasswordException') throw new Error('PDF ini terkunci dengan kata sandi dan belum didukung.');
     throw new Error('PDF rusak atau tidak dapat dibaca.');
