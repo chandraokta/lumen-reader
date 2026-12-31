@@ -23,7 +23,8 @@ import type { Annotation, BookContent, BookFile } from '../types';
 import { useLibrary } from '../data/store';
 import { getContent, getFile } from '../data/db';
 import { READER_THEMES, FONT_STACKS, HIGHLIGHT_COLORS } from '../lib/readerThemes';
-import { clamp, cn, escapeRegExp, formatMinutes, uid } from '../lib/utils';
+import { clamp, cn, escapeRegExp, formatMinutes, isNativeApp, uid } from '../lib/utils';
+import { setSystemBarsHidden, setSystemBarsStyle } from '../lib/systemBars';
 import { ReflowReader, type ReaderHandle } from './ReflowReader';
 import { PdfReader, type PdfOutlineItem } from './PdfReader';
 import { ComicReader } from './ComicReader';
@@ -300,6 +301,28 @@ export function Reader({ bookId, initialTarget, onClose, notify }: Props) {
     const onFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFullscreen);
     return () => document.removeEventListener('fullscreenchange', onFullscreen);
+  }, []);
+
+  // Android edge-to-edge: tint status/navigation icons for the page theme. When the reader's
+  // own chrome is hidden, tuck the system bars away as well for truly distraction-free reading;
+  // showing the chrome brings them back. CSS safe-area padding keeps controls out of the bars
+  // whenever they are visible, for every format (reflow, PDF, comic).
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    void setSystemBarsStyle(reader.eink ? false : reader.themeId === 'graphite' || reader.themeId === 'black');
+  }, [reader.themeId, reader.eink]);
+
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    void setSystemBarsHidden(!chromeVisible);
+  }, [chromeVisible]);
+
+  useEffect(() => {
+    if (!isNativeApp()) return undefined;
+    return () => {
+      void setSystemBarsHidden(false);
+      void setSystemBarsStyle(document.documentElement.dataset.theme === 'dark');
+    };
   }, []);
 
   // The search button inside the text-selection toolbar dispatches this event.

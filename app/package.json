@@ -1,7 +1,7 @@
 {
   "name": "lumen-reader",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -12,7 +12,7 @@
     "android:apk": "node scripts/build-android.mjs",
     "typecheck": "tsc --noEmit",
     "samples": "node scripts/make-samples.mjs",
-    "test": "node tests/core.mjs && node tests/imports.mjs && node tests/chm.mjs && node tests/pwa-mobile.mjs && node tests/extras.mjs",
+    "test": "node tests/core.mjs && node tests/imports.mjs && node tests/chm.mjs && node tests/pwa-mobile.mjs && node tests/safe-area.mjs && node tests/extras.mjs",
     "test:online": "node tests/opds.mjs",
     "test:all": "npm test && npm run test:online"
   },

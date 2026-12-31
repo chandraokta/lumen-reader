@@ -654,7 +654,7 @@ export const ReflowReader = forwardRef<ReaderHandle, Props>(function ReflowReade
       onMouseMove={reader.ruler ? onRulerMove : undefined}
       onMouseUp={onMouseUp}
       onTouchEnd={onTouchEnd}
-      style={{ ['--reader-edge' as string]: `${edge}px`, ['--reader-top' as string]: `${topPad}px`, ['--reader-bottom' as string]: `${bottomPad}px`, background: theme.bg, color: theme.fg }}
+      style={{ ['--reader-edge' as string]: `${edge}px`, ['--reader-top' as string]: `calc(${topPad}px + var(--safe-top, 0px))`, ['--reader-bottom' as string]: `calc(${bottomPad}px + var(--safe-bottom, 0px))`, background: theme.bg, color: theme.fg }}
     >
       {mode === 'pages' ? (
         <div className="reflow-canvas" ref={canvasRef}>

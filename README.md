@@ -12,6 +12,7 @@ Lumen Reader adalah aplikasi pembaca ebook independen: rak buku pribadi, impor b
 - **Format**: EPUB 2/3, PDF, TXT, Markdown, HTML, RTF, FB2/FB2.zip, **CHM Help**, DOCX, ODT, CBZ, **CBR/RAR5**, gambar, dan ZIP.
 - **CHM Help**: ekstraksi lokal dengan mesin 7-Zip WebAssembly; daftar isi diambil dari `.hhc`, halaman HTML dibersihkan, gambar lokal disematkan, lalu dibaca seperti buku lain dengan pencarian, tema, TTS, dan anotasi.
 - **Pembaca**: mode Halaman dan Gulir, halaman ganda, 6 tema (Kertas, Putih, Sepia, Sage, Grafit, AMOLED), 5 pilihan font, ukuran huruf, tinggi baris, jarak paragraf, margin, perataan, tebal/miring, hyphenation, gaya penerbit, penggaris baca, kecerahan, filter cahaya hangat, mode E-Ink, layar penuh.
+- **Navigasi aman di semua format**: toolbar atas, bilah kemajuan bawah, panel samping, TTS, dan kontrol zoom PDF/komik menghormati status bar serta gesture/navigation bar perangkat. Saat bilah baca disembunyikan dengan mengetuk tengah halaman, bilah sistem Android ikut disembunyikan untuk mode baca imersif; muncul kembali saat bilah baca ditampilkan.
 - **Fokus**: TTS Web Speech API (suara, kecepatan, nada, volume, timer tidur), **Speed read** 100–800 kpm, gulir/balik halaman otomatis, Screen Wake Lock.
 - **Anotasi**: markah 5 warna, catatan, salin, cari teks terpilih, kamus daring, penanda halaman; panel penanda & catatan; halaman Catatan & Markah dengan pencarian, edit, hapus, serta ekspor Markdown/JSON.
 - **Pencarian & kamus**: cari di rak; cari dalam buku reflowable dengan opsi peka huruf, kata utuh, dan regex. Kamus Inggris → fallback Wiktionary Indonesia.
@@ -28,13 +29,14 @@ Lumen Reader adalah aplikasi pembaca ebook independen: rak buku pribadi, impor b
 | ![Rak buku](docs/screens/02-shelf.png) **Rak Buku** | ![Pembaca](docs/screens/07-reader-fixed.png) **Pembaca halaman** |
 | ![CHM](docs/screens/51-reader-chm-start.png) **Pembaca CHM** | ![Daftar isi CHM](docs/screens/52-reader-chm-toc.png) **Daftar isi CHM** |
 | ![PDF](docs/screens/16-reader-pdf.png) **PDF** | ![Komik](docs/screens/17-reader-comic.png) **Komik CBZ** |
-| ![Statistik](docs/screens/15-stats-after-reading.png) **Statistik** | ![Ponsel](docs/screens/30-mobile-home.png) **Ponsel** |
+| ![Statistik](docs/screens/15-stats-after-reading.png) **Statistik** | ![Ponsel aman](docs/screens/61-mobile-safe-reader.png) **Ponsel — area aman** |
 
 ## APK Android
 
-APK siap pasang ada di folder ini: **`Lumen-Reader-v1.1.0.apk`**.
+APK siap pasang ada di folder ini: **`Lumen-Reader-v1.1.1.apk`**.
 
-- Package `id.lumen.reader`, nama **Lumen Reader**, versi 1.1.0 (`versionCode 2`).
+- Package `id.lumen.reader`, nama **Lumen Reader**, versi 1.1.1 (`versionCode 3`).
+- SHA-256 APK: `325dfac7b6baa173c5133f535878d939fb362cd15c876e6aeccc725e4c3bb5ff`.
 - Android 8.0+ (`minSdk 26`), `targetSdk 37`.
 - Dibangun sebagai aplikasi Capacitor WebView; semua aset web, WASM CHM, WASM RAR, PDF worker, ikon, dan splash tertanam di APK. Tidak perlu server untuk membaca buku.
 - Ditandatangani kunci rilis lokal proyek (APK Signature Scheme v2) dan sudah lolos `zipalign` 16 KB.
@@ -84,6 +86,7 @@ npm run test:online     # OPDS Gutenberg: jelajah → unduh → baca EPUB → ka
 - **Imports & restore**: 10 format fixture (DOCX, EPUB bergambar, FB2, PNG, HTML, CBR RAR5, Markdown, ODT, RTF, TXT) + PDF/CBZ bawaan, cadangan ZIP dipulihkan di profil baru.
 - **CHM**: tes memakai `C:/Program Files/7-Zip/7-zip.chm` bila tersedia (dapat diatur lewat `CHM_FIXTURE`); jika tidak ada, tes dilewati. Pada mesin pengembangan: 70 bab/23.244 kata untuk `7-zip.chm`, dan `AIMP-en.chm` menghasilkan 109 bab dengan 15 halaman bergambar tersemat.
 - **PWA & mobile**: offline reload + buka buku dari IndexedDB, viewport 390 px tanpa overflow, mode gelap.
+- **Safe area / edge-to-edge**: simulasi inset status bar 38 px dan gesture bar 24 px pada viewport 390 px; tombol kembali, judul, kemajuan, kontrol PDF, dan kontrol komik berada di dalam area sentuh aman; toolbar, teks, dan bilah bawah diuji tidak saling bertumpuk.
 - **Extras**: pencarian/filter/detail/rating, kamus “Hujan”, buat/edit catatan, impor duplikat dilewati.
 - **Online**: 25 kartu Gutenberg, unduhan, impor EPUB ±130.000 kata, pembacaan banyak bab, katalog kustom.
 
@@ -96,7 +99,7 @@ Lumen-Reader-Public/
 ├─ README.md
 ├─ LICENSE
 ├─ THIRD_PARTY_NOTICES.md
-├─ Lumen-Reader-v1.1.0.apk
+├─ Lumen-Reader-v1.1.1.apk
 ├─ Mulai-Lumen.cmd
 ├─ docs/screens/             ← tangkapan layar aplikasi
 └─ app/

@@ -14,6 +14,7 @@ import { SettingsView } from './views/SettingsView';
 import { BookDetailsModal } from './views/BookDetailsModal';
 import { Reader, type ReaderLocationTarget } from './reader/Reader';
 import { cn, uid } from './lib/utils';
+import { setSystemBarsStyle } from './lib/systemBars';
 
 interface Toast {
   id: string;
@@ -57,6 +58,7 @@ export default function App() {
       setResolvedTheme(resolved);
       document.documentElement.dataset.theme = resolved;
       document.documentElement.style.setProperty('--accent', resolved === 'dark' ? lightenHex(settings.accent, 0.36) : settings.accent);
+      void setSystemBarsStyle(resolved === 'dark');
     };
     applyTheme();
     media.addEventListener('change', applyTheme);
