@@ -16,7 +16,8 @@ page.on('console', (m) => {
   if (/wasmUrl|Unable to decode image|cMapUrl|CMap parameters|standard font data/i.test(t)) badLogs.push('pdf warning: ' + t.slice(0, 300));
 });
 page.on('pageerror', (e) => badLogs.push('pageerror: ' + e.message));
-await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+const APP_URL = (process.env.PDF_TEST_URL || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
+await page.goto(APP_URL, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const fixtures = [path.resolve('tests', 'pdf-fixtures', 'jpx-interior.pdf'), path.resolve('tests', 'pdf-fixtures', 'nonembedded-helvetica.pdf')];
 await page.locator('input.visually-hidden-file').setInputFiles(fixtures);
@@ -64,7 +65,7 @@ await openAndCheck('jpx-interior', 0.004, 0.05);
 await openAndCheck('nonembedded-helvetica', 0.003, 0.003);
 // Support assets must be served from the app's own asset directory.
 for (const asset of ['pdfjs/wasm/openjpeg.wasm', 'pdfjs/wasm/jbig2.wasm', 'pdfjs/cmaps/UniGB-UCS2-H.bcmap', 'pdfjs/standard_fonts/FoxitSerif.pfb', 'pdfjs/iccs/CGATS001Compat-v2-micro.icc']) {
-  const query = await page.request.get(new URL(asset, 'http://127.0.0.1:4173/').href);
+  const query = await page.request.get(new URL(asset, APP_URL).href);
   assert.equal(query.status(), 200, `missing PDF.js asset ${asset}`);
 }
 assert.equal(badLogs.length, 0, 'PDF warnings/errors: ' + badLogs.join('\n'));
