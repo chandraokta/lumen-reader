@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/sw.js
+
+Sitemap: https://chandraokta.github.io/lumen-reader/sitemap.xml

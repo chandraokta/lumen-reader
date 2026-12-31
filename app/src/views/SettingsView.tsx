@@ -247,7 +247,7 @@ export function SettingsView({ notify }: { notify: (message: string, tone?: 'suc
         <Modal title="Tentang Lumen Reader" onClose={() => setShowAbout(false)} size="lg" footer={<button className="btn btn-primary" onClick={() => setShowAbout(false)}>Tutup</button>}>
           <div className="about-hero">
             <LogoMark size={58} />
-            <div><h3>Lumen Reader <small>v1.1.1</small></h3><p>Ruang baca lokal-first yang tenang, lengkap, dan sepenuhnya milikmu.</p></div>
+            <div><h3>Lumen Reader <small>v1.2.0</small></h3><p>Ruang baca lokal-first yang tenang, lengkap, dan sepenuhnya milikmu.</p></div>
           </div>
           <div className="about-grid">
             <div><span className="about-label">DAPAT MEMBACA</span><p>EPUB, PDF, TXT, Markdown, HTML, RTF, FB2 (termasuk FB2.zip), CHM Help, DOCX, ODT, CBZ, CBR/RAR, dan berkas gambar.</p></div>

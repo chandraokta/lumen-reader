@@ -1,0 +1,50 @@
+{
+  "name": "lumen-reader-desktop",
+  "productName": "Lumen Reader",
+  "version": "1.2.0",
+  "description": "Lumen Reader — pembaca ebook lokal-first untuk Windows",
+  "author": "Lumen Reader",
+  "license": "MIT",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "id.lumen.reader.desktop",
+    "productName": "Lumen Reader",
+    "artifactName": "Lumen-Reader-Windows-${version}.${ext}",
+    "copyright": "Copyright © 2026 Lumen Reader",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "server.mjs",
+      "package.json",
+      "renderer/**/*"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Lumen-Reader-Windows-${version}.${ext}"
+    }
+  }
+}

@@ -3,6 +3,10 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // GitHub Pages serves project sites from /<repo>/; CI builds the app with
+  // VITE_BASE_PATH=/lumen-reader/app/ so every asset, worker and sample resolves inside that
+  // subpath. Local development and the Android/desktop builds keep the root base.
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [
     react(),
     VitePWA({

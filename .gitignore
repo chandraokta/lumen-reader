@@ -12,5 +12,10 @@ app/android/keystore.properties
 *.keystore
 *.log
 analysis/
+site/app/
+desktop/node_modules/
+desktop/dist/
+desktop/renderer/
+desktop/server.mjs
 .DS_Store
 Thumbs.db

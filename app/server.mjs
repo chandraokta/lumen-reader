@@ -100,75 +100,88 @@ async function proxyFetch(url, res, { download = false } = {}) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url || '/', `http://${host}:${port}`);
-    if (url.pathname === '/api/proxy' || url.pathname === '/api/download') {
-      if (req.method !== 'GET') {
-        res.writeHead(405, { Allow: 'GET' });
+/**
+ * Create (but do not start) the zero-dependency static + proxy server. The Electron desktop
+ * wrapper imports this same function so OPDS downloads and the dictionary proxy work there too.
+ * @param {{ distDir?: string, host?: string, port?: number }} [options]
+ */
+export function createLumenServer({ distDir = dist, host: bindHost = '127.0.0.1', port: listenPort = 4173 } = {}) {
+  return http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      if (url.pathname === '/api/proxy' || url.pathname === '/api/download') {
+        if (req.method !== 'GET') {
+          res.writeHead(405, { Allow: 'GET' });
+          res.end();
+          return;
+        }
+        await proxyFetch(url.searchParams.get('url') || '', res, { download: url.pathname === '/api/download' });
+        return;
+      }
+      if (!['GET', 'HEAD'].includes(req.method || 'GET')) {
+        res.writeHead(405, { Allow: 'GET, HEAD' });
         res.end();
         return;
       }
-      await proxyFetch(url.searchParams.get('url') || '', res, { download: url.pathname === '/api/download' });
-      return;
-    }
-    if (!['GET', 'HEAD'].includes(req.method || 'GET')) {
-      res.writeHead(405, { Allow: 'GET, HEAD' });
-      res.end();
-      return;
-    }
-    if (!fs.existsSync(dist)) {
-      res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end('<html><body style="font-family:system-ui;padding:40px"><h1>Lumen belum dibangun</h1><p>Jalankan <code>npm install</code> lalu <code>npm run build</code> di folder app terlebih dahulu.</p></body></html>');
-      return;
-    }
-    let pathname = decodeURIComponent(url.pathname);
-    if (pathname === '/') pathname = '/index.html';
-    const normalized = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '');
-    let file = path.join(dist, normalized);
-    if (!file.startsWith(dist)) {
-      res.writeHead(403);
-      res.end('Forbidden');
-      return;
-    }
-    try {
-      const stat = await fsp.stat(file);
-      if (stat.isDirectory()) file = path.join(file, 'index.html');
-    } catch {
-      // The app has no client-side routes, but serve index.html for an extension-less path.
-      if (!path.extname(pathname)) file = path.join(dist, 'index.html');
-      else {
-        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Berkas tidak ditemukan.');
+      if (!fs.existsSync(distDir)) {
+        res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('<html><body style="font-family:system-ui;padding:40px"><h1>Lumen belum dibangun</h1><p>Jalankan <code>npm install</code> lalu <code>npm run build</code> di folder app terlebih dahulu.</p></body></html>');
         return;
       }
+      let pathname = decodeURIComponent(url.pathname);
+      if (pathname === '/') pathname = '/index.html';
+      const normalized = path.normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, '');
+      let file = path.join(distDir, normalized);
+      if (!file.startsWith(distDir)) {
+        res.writeHead(403);
+        res.end('Forbidden');
+        return;
+      }
+      try {
+        const stat = await fsp.stat(file);
+        if (stat.isDirectory()) file = path.join(file, 'index.html');
+      } catch {
+        // The app has no client-side routes, but serve index.html for an extension-less path.
+        if (!path.extname(pathname)) file = path.join(distDir, 'index.html');
+        else {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Berkas tidak ditemukan.');
+          return;
+        }
+      }
+      const ext = path.extname(file).toLowerCase();
+      const stat = await fsp.stat(file);
+      const cache = ext === '.html' || path.basename(file) === 'sw.js' || path.basename(file) === 'manifest.webmanifest' || /workbox-/.test(file) ? 'no-cache' : 'public, max-age=600';
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': stat.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      fs.createReadStream(file).pipe(res);
+    } catch (error) {
+      console.error('Permintaan gagal:', error?.message || error);
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Kesalahan server.');
     }
-    const ext = path.extname(file).toLowerCase();
-    const stat = await fsp.stat(file);
-    const cache = ext === '.html' || path.basename(file) === 'sw.js' || path.basename(file) === 'manifest.webmanifest' || /workbox-/.test(file) ? 'no-cache' : 'public, max-age=600';
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': stat.size, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
-    if (req.method === 'HEAD') {
-      res.end();
-      return;
-    }
-    fs.createReadStream(file).pipe(res);
-  } catch (error) {
-    console.error('Permintaan gagal:', error?.message || error);
-    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('Kesalahan server.');
-  }
-});
+  });
+}
 
-server.listen(port, host, () => {
-  const appUrl = `http://${host}:${port}`;
-  console.log(`\n  Lumen Reader siap di ${appUrl}\n  Tekan Ctrl+C untuk menghentikan server. Data tersimpan di browser perangkat ini.\n`);
-  if (!noOpen) {
-    try {
-      if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', appUrl], { detached: true, stdio: 'ignore' }).unref();
-      else if (process.platform === 'darwin') spawn('open', [appUrl], { detached: true, stdio: 'ignore' }).unref();
-      else spawn('xdg-open', [appUrl], { detached: true, stdio: 'ignore' }).unref();
-    } catch {
-      // The URL is printed above; the user can open it manually.
+// Only start automatically when executed as a script (node server.mjs), not when imported by
+// the Electron wrapper. `host`/`port`/`noOpen` come from CLI flags parsed above.
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const server = createLumenServer({ distDir: dist, host, port });
+  server.listen(port, host, () => {
+    const appUrl = `http://${host}:${port}`;
+    console.log(`\n  Lumen Reader siap di ${appUrl}\n  Tekan Ctrl+C untuk menghentikan server. Data tersimpan di browser perangkat ini.\n`);
+    if (!noOpen) {
+      try {
+        if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', appUrl], { detached: true, stdio: 'ignore' }).unref();
+        else if (process.platform === 'darwin') spawn('open', [appUrl], { detached: true, stdio: 'ignore' }).unref();
+        else spawn('xdg-open', [appUrl], { detached: true, stdio: 'ignore' }).unref();
+      } catch {
+        // The URL is printed above; the user can open it manually.
+      }
     }
-  }
-});
+  });
+}

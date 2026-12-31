@@ -211,7 +211,7 @@ export function LibraryProvider({ children }: PropsWithChildren) {
               }
             }
             try {
-              const pdfFile = await fetchAsFile('/samples/a-quiet-manifesto.pdf', 'Manifesto Ketenangan.pdf');
+              const pdfFile = await fetchAsFile(`${import.meta.env.BASE_URL}samples/a-quiet-manifesto.pdf`, 'Manifesto Ketenangan.pdf');
               const pdfResult = await importFile(pdfFile);
               pdfResult.book.id = 'seed-manifesto';
               if (pdfResult.file) pdfResult.file.bookId = 'seed-manifesto';
@@ -227,7 +227,7 @@ export function LibraryProvider({ children }: PropsWithChildren) {
             }
             try {
               setLoadMessage('Menyiapkan komik contoh…');
-              const cbzFile = await fetchAsFile('/samples/taman-bintang.cbz', 'Taman Bintang.cbz');
+              const cbzFile = await fetchAsFile(`${import.meta.env.BASE_URL}samples/taman-bintang.cbz`, 'Taman Bintang.cbz');
               const cbzResult = await importFile(cbzFile);
               cbzResult.book.id = 'seed-taman-bintang';
               if (cbzResult.file) {
